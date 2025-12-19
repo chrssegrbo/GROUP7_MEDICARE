@@ -1,6 +1,6 @@
 @extends('LayoutPage')
 
-@section('title', 'Home Page')
+@section('title', 'Home')
 
 @section('fullWidth', 'true')
 

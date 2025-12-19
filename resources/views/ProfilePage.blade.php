@@ -1,6 +1,6 @@
 @extends('LayoutPage')
 
-@section('title', 'Profile Page')
+@section('title', 'Profile')
 
 @section('content')
     <div class="flex items-start justify-between gap-4">

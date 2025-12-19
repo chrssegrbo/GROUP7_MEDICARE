@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\Doctor;
+use App\Models\DoctorLeave;
 use App\Models\Schedule;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -14,12 +15,71 @@ use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
 {
-    public function doctors()
+    public function doctors(Request $request)
     {
-        $doctors = Doctor::query()->orderBy('name')->get();
+        $query = trim((string) $request->query('q', ''));
+        $normalizedQuery = strtolower(preg_replace('/[^a-z0-9]+/i', '', $query));
+
+        $aliasToCanonical = [
+            'opthal' => 'ophthalmology',
+            'opthalmology' => 'ophthalmology',
+            'ophthal' => 'ophthalmology',
+            'pedia' => 'pediatrics',
+            'peds' => 'pediatrics',
+        ];
+
+        $searchTerms = [$normalizedQuery];
+        if ($normalizedQuery !== '') {
+            foreach ($aliasToCanonical as $alias => $canonical) {
+                if ($normalizedQuery === $alias) {
+                    $searchTerms[] = $canonical;
+                }
+            }
+        }
+        $searchTerms = array_values(array_unique(array_filter($searchTerms)));
+
+        $monthStart = Carbon::today()->startOfMonth()->toDateString();
+        $monthEnd = Carbon::today()->endOfMonth()->toDateString();
+
+        $doctors = Doctor::query()
+            ->when(count($searchTerms) > 0 && $searchTerms[0] !== '', function ($q) use ($searchTerms) {
+                $nameExpr = "REPLACE(REPLACE(REPLACE(LOWER(name), ' ', ''), '-', ''), '.', '')";
+                $specExpr = "REPLACE(REPLACE(REPLACE(REPLACE(LOWER(specialization), ' ', ''), '-', ''), '.', ''), '/', '')";
+
+                $q->where(function ($sub) use ($searchTerms, $nameExpr, $specExpr) {
+                    foreach ($searchTerms as $i => $term) {
+                        $method = $i === 0 ? 'where' : 'orWhere';
+                        $subseq = null;
+                        if (strlen($term) >= 3) {
+                            $subseq = '%' . implode('%', str_split($term)) . '%';
+                        }
+
+                        $sub->{$method}(function ($inner) use ($term, $nameExpr, $specExpr) {
+                            $inner->whereRaw($nameExpr . ' LIKE ?', ['%' . $term . '%'])
+                                ->orWhereRaw($specExpr . ' LIKE ?', ['%' . $term . '%']);
+                        });
+
+                        if ($subseq) {
+                            $sub->orWhere(function ($inner) use ($subseq, $nameExpr, $specExpr) {
+                                $inner->whereRaw($nameExpr . ' LIKE ?', [$subseq])
+                                    ->orWhereRaw($specExpr . ' LIKE ?', [$subseq]);
+                            });
+                        }
+                    }
+                });
+            })
+            ->withCount([
+                'schedules as available_this_month_count' => function ($q) use ($monthStart, $monthEnd) {
+                    $q->where('is_available', true)
+                        ->whereBetween('date', [$monthStart, $monthEnd]);
+                },
+            ])
+            ->orderBy('name')
+            ->get();
 
         return view('DoctorListPage', [
             'doctors' => $doctors,
+            'query' => $query,
         ]);
     }
 
@@ -30,6 +90,8 @@ class BookingController extends Controller
             ? Carbon::createFromFormat('Y-m', $monthParam)->startOfMonth()
             : Carbon::today()->startOfMonth();
 
+        $now = Carbon::now();
+
         $holidayDates = [];
         if ($month->month === 12) {
             $holidayDays = [24, 25, 30, 31];
@@ -37,10 +99,24 @@ class BookingController extends Controller
                 $holidayDates[] = Carbon::create($month->year, 12, $d)->toDateString();
             }
         }
+        if ($month->month === 1) {
+            $holidayDays = [1, 2];
+            foreach ($holidayDays as $d) {
+                $holidayDates[] = Carbon::create($month->year, 1, $d)->toDateString();
+            }
+        }
         $holidaySet = array_fill_keys($holidayDates, true);
 
         $gridStart = $month->copy()->startOfMonth()->startOfWeek(Carbon::SUNDAY);
         $gridEnd = $month->copy()->endOfMonth()->endOfWeek(Carbon::SATURDAY);
+
+        $leaveDates = DoctorLeave::query()
+            ->where('doctor_id', $doctor->id)
+            ->whereBetween('date', [$gridStart->toDateString(), $gridEnd->toDateString()])
+            ->pluck('date')
+            ->map(fn ($d) => Carbon::parse($d)->toDateString())
+            ->all();
+        $leaveSet = array_fill_keys($leaveDates, true);
 
         $schedules = $doctor->schedules()
             ->where('is_available', true)
@@ -65,8 +141,22 @@ class BookingController extends Controller
                 continue;
             }
 
+            if (isset($leaveSet[$dateKey])) {
+                continue;
+            }
+
             $start = (string) $schedule->start_time;
             $end = (string) $schedule->end_time;
+
+            try {
+                $slotStart = Carbon::createFromFormat('Y-m-d H:i:s', $dateKey . ' ' . $start);
+            } catch (\Throwable $e) {
+                $slotStart = Carbon::parse($dateKey . ' ' . $start);
+            }
+
+            if ($slotStart->lte($now)) {
+                continue;
+            }
 
             $session = null;
             if ($start >= '09:00:00' && $end <= '11:30:00') {
@@ -102,6 +192,7 @@ class BookingController extends Controller
         while ($cursor->lte($gridEnd)) {
             $dateKey = $cursor->toDateString();
             $isHoliday = isset($holidaySet[$dateKey]);
+            $isLeave = isset($leaveSet[$dateKey]);
 
             $days[] = [
                 'date' => $dateKey,
@@ -110,6 +201,7 @@ class BookingController extends Controller
                 'isToday' => $cursor->isToday(),
                 'isSunday' => $cursor->isSunday(),
                 'isHoliday' => $isHoliday,
+                'isLeave' => $isLeave,
             ];
             $cursor->addDay();
         }
@@ -120,6 +212,7 @@ class BookingController extends Controller
             'days' => $days,
             'availability' => $availability,
             'holidayDates' => $holidayDates,
+            'leaveDates' => $leaveDates,
         ]);
     }
 
@@ -143,6 +236,20 @@ class BookingController extends Controller
                 ]);
             }
 
+            $scheduleDateKey = optional($schedule->date)->toDateString();
+            if ($scheduleDateKey) {
+                $onLeave = DoctorLeave::query()
+                    ->where('doctor_id', $schedule->doctor_id)
+                    ->where('date', $scheduleDateKey)
+                    ->exists();
+
+                if ($onLeave) {
+                    throw ValidationException::withMessages([
+                        'schedule_id' => 'This doctor is on leave for the selected date.',
+                    ]);
+                }
+            }
+
             Appointment::create([
                 'user_id' => $userId,
                 'doctor_id' => $schedule->doctor_id,
@@ -156,12 +263,146 @@ class BookingController extends Controller
         return redirect()->route('appointments.index');
     }
 
+    public function preview(Request $request)
+    {
+        $validated = $request->validate([
+            'schedule_id' => ['required', 'integer', 'exists:schedules,id'],
+        ]);
+
+        $userId = Auth::id();
+        $userName = (string) (Auth::user()?->name ?? '');
+
+        $schedule = Schedule::query()
+            ->with('doctor')
+            ->whereKey($validated['schedule_id'])
+            ->firstOrFail();
+
+        $slotStart = Carbon::parse($schedule->date->format('Y-m-d') . ' ' . (string) $schedule->start_time);
+        if ($slotStart->lte(Carbon::now())) {
+            return response()->json([
+                'message' => 'This schedule is no longer available.',
+            ], 409);
+        }
+
+        if (! $schedule->is_available) {
+            return response()->json([
+                'message' => 'This schedule is no longer available.',
+            ], 409);
+        }
+
+        $scheduleDateKey = optional($schedule->date)->toDateString();
+        if ($scheduleDateKey) {
+            $onLeave = DoctorLeave::query()
+                ->where('doctor_id', $schedule->doctor_id)
+                ->where('date', $scheduleDateKey)
+                ->exists();
+
+            if ($onLeave) {
+                return response()->json([
+                    'message' => 'This doctor is on leave for the selected date.',
+                ], 409);
+            }
+        }
+
+        $appointment = DB::transaction(function () use ($userId, $schedule) {
+            Appointment::query()
+                ->where('user_id', $userId)
+                ->where('status', 'DRAFT')
+                ->delete();
+
+            return Appointment::create([
+                'user_id' => $userId,
+                'doctor_id' => $schedule->doctor_id,
+                'schedule_id' => $schedule->id,
+                'status' => 'DRAFT',
+            ]);
+        });
+
+        return response()->json([
+            'appointment_id' => $appointment->id,
+            'user_name' => $userName,
+            'doctor_name' => (string) ($schedule->doctor?->name ?? ''),
+            'doctor_specialization' => (string) ($schedule->doctor?->specialization ?? ''),
+            'date' => optional($schedule->date)->format('Y-m-d'),
+            'start_time' => (string) $schedule->start_time,
+            'end_time' => (string) $schedule->end_time,
+        ]);
+    }
+
+    public function confirm(Request $request)
+    {
+        $validated = $request->validate([
+            'appointment_id' => ['required', 'integer', 'exists:appointments,id'],
+        ]);
+
+        $userId = Auth::id();
+
+        DB::transaction(function () use ($validated, $userId) {
+            $appointment = Appointment::query()
+                ->whereKey($validated['appointment_id'])
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ((int) $appointment->user_id !== (int) $userId) {
+                abort(403);
+            }
+
+            if ($appointment->status !== 'DRAFT') {
+                throw ValidationException::withMessages([
+                    'appointment_id' => 'This booking can no longer be confirmed.',
+                ]);
+            }
+
+            $schedule = Schedule::query()
+                ->whereKey($appointment->schedule_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! $schedule->is_available) {
+                $appointment->update(['status' => 'CANCELLED']);
+
+                throw ValidationException::withMessages([
+                    'appointment_id' => 'This schedule is no longer available.',
+                ]);
+            }
+
+            $scheduleDateKey = optional($schedule->date)->toDateString();
+            if ($scheduleDateKey) {
+                $onLeave = DoctorLeave::query()
+                    ->where('doctor_id', $schedule->doctor_id)
+                    ->where('date', $scheduleDateKey)
+                    ->exists();
+
+                if ($onLeave) {
+                    $appointment->update(['status' => 'CANCELLED']);
+
+                    throw ValidationException::withMessages([
+                        'appointment_id' => 'This doctor is on leave for the selected date.',
+                    ]);
+                }
+            }
+
+            $appointment->update(['status' => 'PENDING']);
+            $schedule->update(['is_available' => false]);
+        });
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Booked successfully',
+                'redirect' => route('appointments.index'),
+            ]);
+        }
+
+        return redirect()->route('appointments.index')->with('toast', 'Booked successfully');
+    }
+
     public function appointments(Request $request)
     {
         $userId = Auth::id();
 
         $appointments = Appointment::query()
             ->where('user_id', $userId)
+            ->whereIn('status', ['PENDING', 'COMPLETED', 'CANCELLED'])
             ->with(['doctor', 'schedule'])
             ->orderByDesc('created_at')
             ->get();

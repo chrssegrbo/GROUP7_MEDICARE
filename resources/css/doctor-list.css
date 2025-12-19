@@ -22,7 +22,7 @@ body{
 
 .mc-doctors-head{
   display:flex;
-  align-items:flex-end;
+  align-items:flex-start;
   justify-content:space-between;
   gap: 16px;
 }
@@ -46,14 +46,74 @@ body{
   text-decoration: none;
   border-bottom: 1px solid rgba(11,75,216,.28);
   padding-bottom: 2px;
+  margin-top: 2px;
+  display:inline-flex;
+  align-items:center;
+  gap: 6px;
 }
 
 .mc-doctors-link:hover{
   border-bottom-color: rgba(11,75,216,.55);
 }
 
+.mc-doctors-search{
+  margin-top: 14px;
+  width: 100%;
+}
+
+.mc-search-wrap{
+  width: 100%;
+  position: relative;
+}
+
+.mc-search-icon{
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(15,23,42,.55);
+}
+
+.mc-search-input{
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid var(--mc-border);
+  background: #fff;
+  padding: 10px 42px 10px 38px;
+  font-size: 13px;
+  color: var(--mc-ink);
+  outline: none;
+  box-shadow: 0 10px 24px rgba(2,6,23,.05);
+}
+
+.mc-search-clear{
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display:grid;
+  place-items:center;
+  text-decoration: none;
+  font-size: 20px;
+  line-height: 1;
+  color: rgba(15,23,42,.55);
+}
+
+.mc-search-clear:hover{
+  background: rgba(15,23,42,.06);
+  color: rgba(15,23,42,.75);
+}
+
+.mc-search-input:focus{
+  border-color: rgba(22,119,255,.40);
+  box-shadow: 0 14px 30px rgba(2,6,23,.08);
+}
+
 .mc-grid{
-  margin-top: 18px;
+  margin-top: 16px;
   display:grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
@@ -141,20 +201,35 @@ body{
   gap: 12px;
 }
 
-.mc-pill{
+.mc-badge{
   font-size: 12px;
-  color: rgba(11,75,216,.95);
-  background: rgba(22,119,255,.10);
-  border: 1px solid rgba(22,119,255,.16);
   padding: 6px 10px;
   border-radius: 999px;
-  font-weight: 700;
+  font-weight: 800;
+  border: 1px solid rgba(15,23,42,.12);
+}
+
+.mc-badge.available{
+  color: rgba(5,150,105,.95);
+  background: rgba(16,185,129,.12);
+  border-color: rgba(16,185,129,.22);
+}
+
+.mc-badge.full{
+  color: rgba(100,116,139,.95);
+  background: rgba(148,163,184,.16);
+  border-color: rgba(148,163,184,.22);
 }
 
 .mc-cta{
   font-size: 13px;
   font-weight: 800;
   color: var(--mc-blue-800);
+  text-decoration: none;
+}
+
+.mc-cta:hover{
+  color: var(--mc-blue-700);
 }
 
 .mc-empty{
@@ -163,4 +238,6 @@ body{
   border: 1px solid var(--mc-border);
   padding: 18px;
   color: var(--mc-muted);
+  grid-column: 1 / -1;
+  text-align: center;
 }

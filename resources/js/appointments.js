@@ -16,6 +16,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const reasonInput = document.getElementById('mcCancelReason');
   const confirmBtn = document.querySelector('[data-mc-confirm]');
 
+  const ticketModal = document.getElementById('mcTicketModal');
+  const ticketBackdrop = document.getElementById('mcTicketBackdrop');
+  const ticketCloseBtns = Array.from(document.querySelectorAll('[data-mc-ticket-close]'));
+  const ticketPrintBtn = document.querySelector('[data-mc-ticket-print]');
+  const ticketOutId = document.querySelector('[data-mc-ticket-out-id]');
+  const ticketOutPatient = document.querySelector('[data-mc-ticket-out-patient]');
+  const ticketOutDoctor = document.querySelector('[data-mc-ticket-out-doctor]');
+  const ticketOutDate = document.querySelector('[data-mc-ticket-out-date]');
+  const ticketOutTime = document.querySelector('[data-mc-ticket-out-time]');
+
   const tabsRoot = document.querySelector('[data-mc-tabs]');
   const tabs = Array.from(document.querySelectorAll('[data-mc-tab]'));
   const sections = Array.from(document.querySelectorAll('[data-mc-section]'));
@@ -64,12 +74,40 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.style.overflow = '';
   }
 
+  function openTicketModal(btn) {
+    if (!ticketModal) return;
+
+    const id = btn.getAttribute('data-mc-ticket-id') || '—';
+    const patient = btn.getAttribute('data-mc-ticket-patient') || '—';
+    const doctor = btn.getAttribute('data-mc-ticket-doctor') || '—';
+    const date = btn.getAttribute('data-mc-ticket-date') || '—';
+    const time = btn.getAttribute('data-mc-ticket-time') || '—';
+
+    if (ticketOutId) ticketOutId.textContent = id;
+    if (ticketOutPatient) ticketOutPatient.textContent = patient;
+    if (ticketOutDoctor) ticketOutDoctor.textContent = doctor;
+    if (ticketOutDate) ticketOutDate.textContent = date;
+    if (ticketOutTime) ticketOutTime.textContent = time;
+
+    ticketModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeTicketModal() {
+    if (!ticketModal) return;
+    ticketModal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
   if (modalBackdrop) {
     modalBackdrop.addEventListener('click', closeModal);
   }
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') {
+      closeModal();
+      closeTicketModal();
+    }
   });
 
   document.querySelectorAll('[data-mc-cancel]')?.forEach((btn) => {
@@ -79,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!action) return;
       openModal({
         action,
-        title: `Cancel booking for ${doctor}?`,
+        title: `Cancel appointment for ${doctor}?`,
       });
     });
   });
@@ -107,4 +145,22 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-mc-close-modal]')?.forEach((btn) => {
     btn.addEventListener('click', closeModal);
   });
+
+  if (ticketBackdrop) {
+    ticketBackdrop.addEventListener('click', closeTicketModal);
+  }
+
+  ticketCloseBtns.forEach((btn) => {
+    btn.addEventListener('click', closeTicketModal);
+  });
+
+  document.querySelectorAll('[data-mc-ticket]')?.forEach((btn) => {
+    btn.addEventListener('click', () => openTicketModal(btn));
+  });
+
+  if (ticketPrintBtn) {
+    ticketPrintBtn.addEventListener('click', () => {
+      window.print();
+    });
+  }
 });

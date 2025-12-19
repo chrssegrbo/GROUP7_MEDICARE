@@ -242,6 +242,12 @@ body{background: var(--mc-cream);}
   gap: 10px;
 }
 
+.mc-flow-actions{
+  margin-top: 12px;
+  display:flex;
+  justify-content:flex-end;
+}
+
 @media (max-width: 720px){
   .mc-slots{grid-template-columns: 1fr;}
 }
@@ -258,6 +264,11 @@ body{background: var(--mc-cream);}
   cursor: pointer;
   text-align: left;
   appearance: none;
+}
+
+.mc-radio.selected{
+  border-color: rgba(22,119,255,.45);
+  box-shadow: 0 0 0 4px rgba(22,119,255,.12);
 }
 
 .mc-radio:hover{border-color: rgba(22,119,255,.30);}
@@ -293,3 +304,91 @@ body{background: var(--mc-cream);}
 }
 
 .mc-btn.secondary:hover{border-color: rgba(22,119,255,.30);}
+
+.mc-review{
+  margin-top: 14px;
+  border-radius: 18px;
+  background: var(--mc-surface);
+  border: 1px solid var(--mc-border);
+  box-shadow: 0 10px 26px rgba(2,6,23,.06);
+  padding: 16px;
+}
+
+.mc-review.hidden{display:none;}
+
+.mc-review-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap: 12px;
+}
+
+.mc-review-title{
+  font-weight: 900;
+  color: var(--mc-ink);
+  letter-spacing: -0.01em;
+}
+
+.mc-review-sub{
+  margin-top: 4px;
+  color: var(--mc-muted);
+  font-size: 13px;
+}
+
+.mc-review-close{
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  border: 1px solid rgba(15,23,42,.12);
+  background: rgba(255,255,255,.92);
+  color: rgba(15,23,42,.75);
+  font-size: 22px;
+  line-height: 1;
+  display:grid;
+  place-items:center;
+}
+
+.mc-review-close:hover{
+  border-color: rgba(22,119,255,.32);
+  color: rgba(11,75,216,.95);
+}
+
+.mc-review-grid{
+  margin-top: 14px;
+  display:grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 720px){
+  .mc-review-grid{grid-template-columns: 1fr;}
+}
+
+.mc-review-item{
+  border-radius: 14px;
+  border: 1px solid rgba(15,23,42,.10);
+  background: rgba(15,23,42,.02);
+  padding: 12px;
+}
+
+.mc-review-label{
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: rgba(15,23,42,.55);
+}
+
+.mc-review-value{
+  margin-top: 6px;
+  font-weight: 900;
+  color: rgba(15,23,42,.92);
+}
+
+.mc-review-actions{
+  margin-top: 14px;
+  display:flex;
+  justify-content:flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}

@@ -1,6 +1,6 @@
 @extends('LayoutPage')
 
-@section('title', 'My Appointments Page')
+@section('title', 'My Appointments')
 
 @push('page_styles')
     @vite(['resources/css/appointments.css'])
@@ -13,7 +13,7 @@
 @section('content')
     @php
         $order = [
-            'PENDING' => 'Booked',
+            'PENDING' => 'Upcoming',
             'COMPLETED' => 'Completed',
             'CANCELLED' => 'Cancelled',
         ];
@@ -30,12 +30,11 @@
                 <h1 class="mc-appts-title">Manage Appointments</h1>
                 <p class="mc-appts-sub">View your bookings by status.</p>
             </div>
-            <a href="{{ route('booking.doctors') }}" class="mc-appts-cta">Keep booking</a>
         </div>
 
         <div class="mc-tabs" data-mc-tabs data-mc-default="{{ $defaultStatus }}">
             <button type="button" class="mc-tab" data-mc-tab="PENDING">
-                Booked
+                Upcoming
                 <span class="mc-tab-count">{{ $countPending }}</span>
             </button>
             <button type="button" class="mc-tab" data-mc-tab="COMPLETED">
@@ -50,7 +49,9 @@
 
         <div class="mc-sections">
             @foreach ($order as $status => $label)
-                @php($items = $grouped->get($status, collect()))
+                @php
+                    $items = $grouped->get($status, collect());
+                @endphp
 
                 <section class="mc-section" data-mc-section="{{ $status }}">
                     <div class="mc-section-head">
@@ -63,10 +64,16 @@
                             <div class="mc-card">
                                 <div class="mc-card-top">
                                     <div>
+                                        @php
+                                            $startTime = $appointment->schedule?->start_time;
+                                            $endTime = $appointment->schedule?->end_time;
+                                            $startFmt = $startTime ? \Carbon\Carbon::parse($startTime)->format('g:i A') : '';
+                                            $endFmt = $endTime ? \Carbon\Carbon::parse($endTime)->format('g:i A') : '';
+                                        @endphp
                                         <div class="mc-doc">{{ $appointment->doctor?->name }}</div>
                                         <div class="mc-meta">
                                             {{ optional($appointment->schedule?->date)->format('Y-m-d') }}
-                                            ({{ $appointment->schedule?->start_time ? substr($appointment->schedule->start_time, 0, 5) : '' }} - {{ $appointment->schedule?->end_time ? substr($appointment->schedule->end_time, 0, 5) : '' }})
+                                            ({{ $startFmt }} - {{ $endFmt }})
                                         </div>
                                         <div class="mc-id">Appointment ID: {{ $appointment->id }}</div>
                                     </div>
@@ -76,7 +83,7 @@
                                         @elseif ($appointment->status === 'COMPLETED') completed
                                         @else cancelled @endif
                                     ">
-                                        {{ $appointment->status === 'PENDING' ? 'BOOKED' : $appointment->status }}
+                                        {{ $appointment->status === 'PENDING' ? 'UPCOMING' : $appointment->status }}
                                     </div>
                                 </div>
 
@@ -84,12 +91,24 @@
                                     <div class="mc-actions">
                                         <button
                                             type="button"
+                                            class="mc-ticket"
+                                            data-mc-ticket
+                                            data-mc-ticket-id="{{ $appointment->id }}"
+                                            data-mc-ticket-doctor="{{ $appointment->doctor?->name }}"
+                                            data-mc-ticket-date="{{ optional($appointment->schedule?->date)->format('Y-m-d') }}"
+                                            data-mc-ticket-time="{{ $startFmt }} - {{ $endFmt }}"
+                                            data-mc-ticket-patient="{{ auth()->user()?->name }}"
+                                        >
+                                            View ticket
+                                        </button>
+                                        <button
+                                            type="button"
                                             class="mc-cancel"
                                             data-mc-cancel
                                             data-mc-action="{{ route('appointments.cancel', $appointment) }}"
                                             data-mc-doctor="{{ $appointment->doctor?->name }}"
                                         >
-                                            Cancel booking
+                                            Cancel appointment
                                         </button>
                                     </div>
                                 @endif
@@ -134,7 +153,7 @@
                 </svg>
             </div>
 
-            <div class="mc-modal-title" id="mcCancelTitle">Cancel booking?</div>
+            <div class="mc-modal-title" id="mcCancelTitle">Cancel appointment?</div>
             <div class="mc-modal-sub">Are you sure you want to cancel your booking? Select a reason to proceed.</div>
 
             <form id="mcCancelForm" method="POST" action="#" style="margin-top: 0;">
@@ -148,8 +167,50 @@
                 <button type="button" class="mc-reason" data-mc-reason="Found another clinic/doctor">Found another clinic/doctor</button>
             </div>
 
-            <button type="button" class="mc-confirm" data-mc-confirm>Cancel booking</button>
-            <button type="button" class="mc-keep" data-mc-close-modal>Keep booking</button>
+            <button type="button" class="mc-confirm" data-mc-confirm>Cancel appointment</button>
+            <button type="button" class="mc-keep" data-mc-close-modal>Close</button>
+        </div>
+    </div>
+
+    <div class="mc-modal" id="mcTicketModal" aria-hidden="true">
+        <div class="mc-modal-backdrop" id="mcTicketBackdrop"></div>
+        <div class="mc-modal-card" role="dialog" aria-modal="true">
+            <div class="mc-ticket-wrap">
+                <div class="mc-ticket-head">
+                    <div class="mc-ticket-title">Appointment Ticket</div>
+                    <div class="mc-ticket-sub">Show this to the clinic assistant/secretary.</div>
+                </div>
+
+                <div class="mc-ticket-body">
+                    <div class="mc-ticket-row">
+                        <div class="mc-ticket-label">Appointment ID</div>
+                        <div class="mc-ticket-value" data-mc-ticket-out-id>—</div>
+                    </div>
+                    <div class="mc-ticket-row">
+                        <div class="mc-ticket-label">Patient</div>
+                        <div class="mc-ticket-value" data-mc-ticket-out-patient>—</div>
+                    </div>
+                    <div class="mc-ticket-row">
+                        <div class="mc-ticket-label">Doctor</div>
+                        <div class="mc-ticket-value" data-mc-ticket-out-doctor>—</div>
+                    </div>
+                    <div class="mc-ticket-row">
+                        <div class="mc-ticket-label">Date</div>
+                        <div class="mc-ticket-value" data-mc-ticket-out-date>—</div>
+                    </div>
+                    <div class="mc-ticket-row">
+                        <div class="mc-ticket-label">Time</div>
+                        <div class="mc-ticket-value" data-mc-ticket-out-time>—</div>
+                    </div>
+
+                    <div class="mc-ticket-bar" aria-hidden="true"></div>
+                </div>
+
+                <div class="mc-ticket-actions">
+                    <button type="button" class="mc-ticket-print" data-mc-ticket-print>Print</button>
+                    <button type="button" class="mc-keep" data-mc-ticket-close>Close</button>
+                </div>
+            </div>
         </div>
     </div>
 

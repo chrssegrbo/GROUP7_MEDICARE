@@ -17,6 +17,7 @@ class ProfileController extends Controller
         $appointments = Appointment::query()
             ->with('schedule')
             ->where('user_id', $user->id)
+            ->whereIn('status', ['PENDING', 'COMPLETED', 'CANCELLED'])
             ->get();
 
         $totalVisits = $appointments->count();

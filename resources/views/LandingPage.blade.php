@@ -1,6 +1,6 @@
 @extends('LayoutPage')
 
-@section('title', 'Landing Page')
+@section('title', 'Welcome')
 
 @push('page_styles')
     @vite(['resources/css/landing.css'])

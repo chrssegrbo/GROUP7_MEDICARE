@@ -16,3 +16,5 @@ document.addEventListener('DOMContentLoaded', () => {
   const msg = document.body?.getAttribute('data-mc-toast');
   if (msg) mcShowGlobalToast(msg);
 });
+
+window.mcShowGlobalToast = mcShowGlobalToast;

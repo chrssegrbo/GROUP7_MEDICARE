@@ -1,6 +1,6 @@
 @extends('LayoutPage')
 
-@section('title', 'Register Page')
+@section('title', 'Register')
 
 @section('hideGlobalErrors', 'true')
 

@@ -1,6 +1,6 @@
 @extends('LayoutPage')
 
-@section('title', 'Date And Time Page')
+@section('title', 'Date And Time')
 
 @push('page_styles')
     @vite(['resources/css/date-time.css'])
@@ -29,7 +29,7 @@
             $dow = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
         @endphp
 
-        <section class="mc-cal">
+        <section class="mc-cal" data-mc-step-select>
             <div class="mc-cal-top">
                 <div class="mc-cal-month">{{ $monthLabel }}</div>
                 <div class="mc-cal-actions">
@@ -59,24 +59,25 @@
                         $isOut = ! $day['inMonth'];
                         $isHoliday = (bool) ($day['isHoliday'] ?? false);
                         $isSunday = (bool) ($day['isSunday'] ?? false);
+                        $isLeave = (bool) ($day['isLeave'] ?? false);
                     @endphp
 
-                    <div class="mc-day {{ $isOut ? 'out' : '' }} {{ $isHoliday ? 'holiday' : '' }}">
+                    <div class="mc-day {{ $isOut ? 'out' : '' }} {{ ($isHoliday || $isLeave) ? 'holiday' : '' }}">
                         <div class="mc-day-num">
                             <span>{{ $day['day'] }}</span>
-                            @if ($isHoliday && ! $isOut)
-                                <span class="mc-holiday">HOLIDAY</span>
+                            @if (($isHoliday || $isLeave) && ! $isOut)
+                                <span class="mc-holiday">{{ $isLeave ? 'LEAVE' : 'HOLIDAY' }}</span>
                             @endif
                         </div>
 
                         <div class="mc-pill-row">
-                            @if (! $isOut && ! $isSunday && ! $isHoliday && $am > 0)
+                            @if (! $isOut && ! $isSunday && ! $isHoliday && ! $isLeave && $am > 0)
                                 <a class="mc-slot-pill" href="#slots" data-mc-date="{{ $dateKey }}" data-mc-session="AM">
                                     <span>AM</span>
                                     <small>{{ $am }} slots</small>
                                 </a>
                             @endif
-                            @if (! $isOut && ! $isSunday && ! $isHoliday && $pm > 0)
+                            @if (! $isOut && ! $isSunday && ! $isHoliday && ! $isLeave && $pm > 0)
                                 <a class="mc-slot-pill pm" href="#slots" data-mc-date="{{ $dateKey }}" data-mc-session="PM">
                                     <span>PM</span>
                                     <small>{{ $pm }} slots</small>
@@ -88,22 +89,64 @@
             </div>
         </section>
 
-        <div id="slots" class="mc-slot-section" data-mc-panel>
+        <div id="slots" class="mc-slot-section" data-mc-panel data-mc-step-select>
             <div class="mc-panel-title" data-mc-panel-title>Select a time slot</div>
             <div class="mc-panel-sub" data-mc-panel-sub>Pick a day above to see available AM/PM slots.</div>
 
             <div class="mc-slots" data-mc-slots>
                 
             </div>
+
+            <div class="mc-flow-actions hidden" data-mc-flow-actions>
+                <button type="button" class="mc-btn" data-mc-next disabled>Next</button>
+            </div>
         </div>
 
-        <form id="mcBookForm" method="POST" action="{{ route('booking.book') }}" style="display:none;">
-            @csrf
-            <input id="mcScheduleId" type="hidden" name="schedule_id" value="" />
-        </form>
+        <div class="mc-review hidden" data-mc-review>
+            <div class="mc-review-head">
+                <div>
+                    <div class="mc-review-title">Booking Details</div>
+                    <div class="mc-review-sub">Review your appointment before confirming.</div>
+                </div>
+                <button type="button" class="mc-review-close" data-mc-review-close aria-label="Close">×</button>
+            </div>
+
+            <div class="mc-review-grid">
+                <div class="mc-review-item">
+                    <div class="mc-review-label">Patient</div>
+                    <div class="mc-review-value" data-mc-patient>—</div>
+                </div>
+                <div class="mc-review-item">
+                    <div class="mc-review-label">Appointment ID</div>
+                    <div class="mc-review-value" data-mc-appointment-id>—</div>
+                </div>
+                <div class="mc-review-item">
+                    <div class="mc-review-label">Doctor</div>
+                    <div class="mc-review-value" data-mc-doctor>—</div>
+                </div>
+                <div class="mc-review-item">
+                    <div class="mc-review-label">Date</div>
+                    <div class="mc-review-value" data-mc-review-date>—</div>
+                </div>
+                <div class="mc-review-item">
+                    <div class="mc-review-label">Time</div>
+                    <div class="mc-review-value" data-mc-time>—</div>
+                </div>
+            </div>
+
+            <div class="mc-review-actions">
+                <button type="button" class="mc-btn secondary" data-mc-back>Back</button>
+                <button type="button" class="mc-btn" data-mc-confirm disabled>Confirm booking</button>
+            </div>
+        </div>
 
         <script>
             window.mcAvailability = @json($availability);
+            window.mcBookingRoutes = {
+                preview: @json(route('booking.preview')),
+                confirm: @json(route('booking.confirm')),
+                appointments: @json(route('appointments.index')),
+            };
         </script>
     </div>
 @endsection
