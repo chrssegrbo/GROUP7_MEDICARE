@@ -15,6 +15,16 @@ function mcShowGlobalToast(message) {
 document.addEventListener('DOMContentLoaded', () => {
   const msg = document.body?.getAttribute('data-mc-toast');
   if (msg) mcShowGlobalToast(msg);
+
+  try {
+    const nextMsg = window.sessionStorage?.getItem('mc_toast');
+    if (nextMsg) {
+      window.sessionStorage?.removeItem('mc_toast');
+      mcShowGlobalToast(nextMsg);
+    }
+  } catch (e) {
+    // ignore
+  }
 });
 
 window.mcShowGlobalToast = mcShowGlobalToast;

@@ -51,7 +51,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/appointments', [BookingController::class, 'appointments'])->name('appointments.index');
     Route::post('/appointments/{appointment}/cancel', [BookingController::class, 'cancel'])->name('appointments.cancel');
+    Route::delete('/appointments/{appointment}', [BookingController::class, 'destroy'])->name('appointments.destroy');
 
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });

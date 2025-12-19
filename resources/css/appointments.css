@@ -285,6 +285,22 @@ body{background: var(--mc-cream);}
 .mc-badge.completed{background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.18); color: rgba(6,95,70,.92);}
 .mc-badge.cancelled{background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.20); color: rgba(185,28,28,.92);}
 
+ .mc-icon-danger{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  border: 1px solid rgba(239,68,68,.22);
+  background: rgba(239,68,68,.08);
+  color: rgba(185,28,28,.92);
+  cursor: pointer;
+ }
+
+ .mc-icon-danger:hover{background: rgba(239,68,68,.10);}
+ .mc-icon-danger:focus{outline: none; box-shadow: 0 0 0 4px rgba(239,68,68,.14);}
+
 .mc-actions{
   margin-top: 12px;
   display:flex;

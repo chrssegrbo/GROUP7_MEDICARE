@@ -1,6 +1,6 @@
 @extends('AdminLayoutPage')
 
-@section('title', 'Doctor Leave')
+@section('title', "Doctor's Calendar")
 
 @section('content')
     @php
@@ -13,7 +13,7 @@
     <div class="mx-auto max-w-6xl">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <div class="text-3xl font-extrabold text-slate-900">Doctor Leave</div>
+                <div class="text-3xl font-extrabold text-slate-900">Doctor's Calendar</div>
                 <div class="mt-2 text-sm font-semibold text-slate-600">
                     {{ $doctor?->name ?? 'Doctor' }}
                 </div>

@@ -135,7 +135,7 @@
             </div>
 
             <div class="mc-review-actions">
-                <button type="button" class="mc-btn secondary" data-mc-back>Back</button>
+                <button type="button" class="mc-btn secondary" data-mc-back>Edit</button>
                 <button type="button" class="mc-btn" data-mc-confirm disabled>Confirm booking</button>
             </div>
         </div>

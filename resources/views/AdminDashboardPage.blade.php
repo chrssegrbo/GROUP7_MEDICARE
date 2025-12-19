@@ -25,7 +25,7 @@
             </div>
         </div>
 
-        <div class="mt-6 grid gap-4 md:grid-cols-3">
+        <div class="mt-6 grid gap-4 md:grid-cols-4">
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div class="text-xs font-extrabold text-slate-500">Total Appointments</div>
                 <div class="mt-2 text-3xl font-extrabold text-slate-900">{{ $totalAppointments ?? 0 }}</div>
@@ -36,6 +36,12 @@
                 <div class="text-xs font-extrabold text-slate-500">Completed Today</div>
                 <div class="mt-2 text-3xl font-extrabold text-slate-900">{{ $completedToday ?? 0 }}</div>
                 <div class="mt-2 text-xs font-bold text-emerald-700">{{ $completionRate ?? 0 }}% completion rate</div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="text-xs font-extrabold text-slate-500">Cancelled</div>
+                <div class="mt-2 text-3xl font-extrabold text-slate-900">{{ $cancelledCount ?? 0 }}</div>
+                <div class="mt-2 text-xs font-bold text-red-700">Cancelled appointments</div>
             </div>
 
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

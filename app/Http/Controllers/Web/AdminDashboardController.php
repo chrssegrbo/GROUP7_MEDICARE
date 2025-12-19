@@ -49,6 +49,7 @@ class AdminDashboardController extends Controller
         })->values();
 
         $completedToday = $appointmentsToday->where('status', 'COMPLETED')->count();
+        $cancelledCount = $appointments->where('status', 'CANCELLED')->count();
         $completionRate = $appointmentsToday->count() > 0
             ? (int) round(($completedToday / $appointmentsToday->count()) * 100)
             : 0;
@@ -92,6 +93,7 @@ class AdminDashboardController extends Controller
             'doctor' => $doctor,
             'totalAppointments' => $totalAppointments,
             'completedToday' => $completedToday,
+            'cancelledCount' => $cancelledCount,
             'completionRate' => $completionRate,
             'upcomingCount' => $upcomingCount,
             'nextUpcomingLabel' => $nextUpcomingLabel,
@@ -110,6 +112,14 @@ class AdminDashboardController extends Controller
 
         if ($appointment->status !== 'PENDING') {
             return redirect()->back()->with('toast', 'No changes were made');
+        }
+
+        $appointment->loadMissing('schedule');
+        $apptDate = $appointment->schedule?->date;
+        if (! $apptDate || ! $apptDate->isToday()) {
+            return redirect()->back()->withErrors([
+                'appointment' => "You can only mark complete for today's appointments.",
+            ]);
         }
 
         $appointment->update(['status' => 'COMPLETED']);

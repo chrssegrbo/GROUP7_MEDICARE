@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\Schedule;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
@@ -79,6 +82,49 @@ class ProfileController extends Controller
 
         $user->save();
 
+        $mcProfileComplete = ($user->phone_number) && ($user->address) && ($user->date_of_birth) && ($user->gender);
+        if ($mcProfileComplete) {
+            $request->session()->forget('mc_prompt_profile');
+        }
+
         return redirect()->route('profile.show')->with('toast', 'Information updated successfully');
+    }
+
+    public function destroy(Request $request)
+    {
+        $user = User::query()->findOrFail(Auth::id());
+
+        DB::transaction(function () use ($user) {
+            $appointments = Appointment::query()
+                ->where('user_id', $user->id)
+                ->get();
+
+            $pendingScheduleIds = $appointments
+                ->where('status', 'PENDING')
+                ->pluck('schedule_id')
+                ->filter()
+                ->unique()
+                ->values();
+
+            if ($pendingScheduleIds->count() > 0) {
+                Schedule::query()
+                    ->whereIn('id', $pendingScheduleIds)
+                    ->update(['is_available' => true]);
+            }
+
+            Appointment::query()->where('user_id', $user->id)->delete();
+
+            if ($user->profile_photo && Storage::disk('public')->exists($user->profile_photo)) {
+                Storage::disk('public')->delete($user->profile_photo);
+            }
+
+            $user->delete();
+        });
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('landing')->with('toast', 'Account deleted successfully');
     }
 }

@@ -57,6 +57,8 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
+        $request->session()->put('mc_prompt_profile', true);
+
         return redirect()->route('home');
     }
 

@@ -16,6 +16,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const reasonInput = document.getElementById('mcCancelReason');
   const confirmBtn = document.querySelector('[data-mc-confirm]');
 
+  const deleteModal = document.getElementById('mcDeleteModal');
+  const deleteBackdrop = document.getElementById('mcDeleteBackdrop');
+  const deleteTitle = document.getElementById('mcDeleteTitle');
+  const deleteForm = document.getElementById('mcDeleteForm');
+  const deleteCloseBtns = Array.from(document.querySelectorAll('[data-mc-delete-close]'));
+
   const ticketModal = document.getElementById('mcTicketModal');
   const ticketBackdrop = document.getElementById('mcTicketBackdrop');
   const ticketCloseBtns = Array.from(document.querySelectorAll('[data-mc-ticket-close]'));
@@ -74,6 +80,20 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.style.overflow = '';
   }
 
+  function openDeleteModal({ action, title }) {
+    if (!deleteModal || !deleteForm) return;
+    deleteForm.action = action;
+    if (deleteTitle) deleteTitle.textContent = title;
+    deleteModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDeleteModal() {
+    if (!deleteModal) return;
+    deleteModal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
   function openTicketModal(btn) {
     if (!ticketModal) return;
 
@@ -103,9 +123,14 @@ document.addEventListener('DOMContentLoaded', () => {
     modalBackdrop.addEventListener('click', closeModal);
   }
 
+  if (deleteBackdrop) {
+    deleteBackdrop.addEventListener('click', closeDeleteModal);
+  }
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeModal();
+      closeDeleteModal();
       closeTicketModal();
     }
   });
@@ -118,6 +143,19 @@ document.addEventListener('DOMContentLoaded', () => {
       openModal({
         action,
         title: `Cancel appointment for ${doctor}?`,
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-mc-delete]')?.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const formEl = btn.closest('form');
+      const action = formEl?.getAttribute('action');
+      const doctor = btn.getAttribute('data-mc-doctor') || 'this appointment';
+      if (!action) return;
+      openDeleteModal({
+        action,
+        title: `Delete appointment for ${doctor}?`,
       });
     });
   });
@@ -144,6 +182,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.querySelectorAll('[data-mc-close-modal]')?.forEach((btn) => {
     btn.addEventListener('click', closeModal);
+  });
+
+  deleteCloseBtns.forEach((btn) => {
+    btn.addEventListener('click', closeDeleteModal);
   });
 
   if (ticketBackdrop) {

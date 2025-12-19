@@ -78,12 +78,36 @@
                                         <div class="mc-id">Appointment ID: {{ $appointment->id }}</div>
                                     </div>
 
-                                    <div class="mc-badge
-                                        @if ($appointment->status === 'PENDING') pending
-                                        @elseif ($appointment->status === 'COMPLETED') completed
-                                        @else cancelled @endif
-                                    ">
-                                        {{ $appointment->status === 'PENDING' ? 'UPCOMING' : $appointment->status }}
+                                    <div class="flex items-center gap-8">
+                                        <div class="mc-badge
+                                            @if ($appointment->status === 'PENDING') pending
+                                            @elseif ($appointment->status === 'COMPLETED') completed
+                                            @else cancelled @endif
+                                        ">
+                                            {{ $appointment->status === 'PENDING' ? 'UPCOMING' : $appointment->status }}
+                                        </div>
+
+                                        @if ($appointment->status === 'CANCELLED')
+                                            <form method="POST" action="{{ route('appointments.destroy', $appointment) }}" data-mc-delete-form>
+                                                @csrf
+                                                @method('DELETE')
+                                                <button
+                                                    type="button"
+                                                    class="mc-icon-danger"
+                                                    data-mc-delete
+                                                    data-mc-doctor="{{ $appointment->doctor?->name }}"
+                                                    aria-label="Delete appointment"
+                                                >
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="h-4 w-4">
+                                                        <path d="M3 6h18" stroke-linecap="round" />
+                                                        <path d="M8 6V4h8v2" stroke-linecap="round" stroke-linejoin="round" />
+                                                        <path d="M6 6l1 16h10l1-16" stroke-linejoin="round" />
+                                                        <path d="M10 11v6" stroke-linecap="round" />
+                                                        <path d="M14 11v6" stroke-linecap="round" />
+                                                    </svg>
+                                                </button>
+                                            </form>
+                                        @endif
                                     </div>
                                 </div>
 
@@ -169,6 +193,32 @@
 
             <button type="button" class="mc-confirm" data-mc-confirm>Cancel appointment</button>
             <button type="button" class="mc-keep" data-mc-close-modal>Close</button>
+        </div>
+    </div>
+
+    <div class="mc-modal" id="mcDeleteModal" aria-hidden="true">
+        <div class="mc-modal-backdrop" id="mcDeleteBackdrop"></div>
+        <div class="mc-modal-card" role="dialog" aria-modal="true">
+            <div class="mc-modal-icon" aria-hidden="true" style="background: rgba(239,68,68,.10);">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 6h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    <path d="M8 6V4h8v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M6 6l1 16h10l1-16" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                    <path d="M10 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    <path d="M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </div>
+
+            <div class="mc-modal-title" id="mcDeleteTitle">Delete appointment?</div>
+            <div class="mc-modal-sub">Are you sure you want to delete this cancelled appointment?</div>
+
+            <form id="mcDeleteForm" method="POST" action="#" style="margin-top: 16px;">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="mc-confirm" style="margin-top: 0;">Yes, delete</button>
+            </form>
+
+            <button type="button" class="mc-keep" data-mc-delete-close>Cancel</button>
         </div>
     </div>
 

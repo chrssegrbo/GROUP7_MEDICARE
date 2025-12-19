@@ -49,7 +49,9 @@
             </div>
 
             <div class="divide-y divide-slate-200">
-                @php($todayKey = now()->toDateString())
+                @php
+                    $todayKey = now()->toDateString();
+                @endphp
 
                 @if(count($days ?? []) > 0)
                     @foreach($days as $day)
@@ -78,6 +80,8 @@
                                     $end = $appt->schedule?->end_time ? \Carbon\Carbon::parse($appt->schedule->end_time)->format('g:i A') : '';
                                     $name = $appt->user?->name ?? 'Patient';
                                     $initial = strtoupper(substr($name, 0, 1));
+                                    $apptDateKey = $appt->schedule?->date ? \Carbon\Carbon::parse($appt->schedule->date)->toDateString() : null;
+                                    $isApptToday = $apptDateKey === now()->toDateString();
                                 @endphp
 
                                 <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-4 md:px-6">
@@ -88,17 +92,20 @@
                                             <div class="grid h-10 w-10 place-items-center rounded-xl bg-violet-500 text-sm font-extrabold text-white">{{ $initial }}</div>
                                             <div>
                                                 <div class="text-sm font-extrabold text-slate-900">{{ $name }}</div>
-                                                <div class="text-xs font-semibold text-slate-500">ID: {{ $appt->id }}</div>
+                                                <div class="text-xs font-semibold text-slate-500">Appointment ID#: {{ $appt->id }}</div>
                                             </div>
                                         </div>
                                     </div>
 
                                     <div class="flex items-center gap-3">
-                                        <span class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-extrabold
-                                            @if($appt->status === 'COMPLETED') bg-emerald-100 text-emerald-800
-                                            @elseif($appt->status === 'PENDING') bg-amber-100 text-amber-800
-                                            @else bg-red-100 text-red-800 @endif
-                                        ">
+                                        @php
+                                            $statusClass = $appt->status === 'COMPLETED'
+                                                ? 'bg-emerald-100 text-emerald-800'
+                                                : ($appt->status === 'PENDING'
+                                                    ? 'bg-amber-100 text-amber-800'
+                                                    : 'bg-red-100 text-red-800');
+                                        @endphp
+                                        <span class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-extrabold {{ $statusClass }}">
                                             @if($appt->status === 'COMPLETED')
                                                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                                                 Completed
@@ -111,7 +118,7 @@
                                             @endif
                                         </span>
 
-                                        @if($appt->status === 'PENDING')
+                                        @if($appt->status === 'PENDING' && $isApptToday)
                                             <form method="POST" action="{{ route('admin.appointments.complete', $appt) }}">
                                                 @csrf
                                                 <button type="submit" class="rounded-lg bg-blue-700 px-4 py-2 text-xs font-extrabold text-white hover:bg-blue-800">Mark Complete</button>

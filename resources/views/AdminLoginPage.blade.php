@@ -46,12 +46,12 @@
                 </div>
 
                 <div class="mc-otp" data-mc-admin-otp>
-                    <input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" data-mc-otp aria-label="PIN digit 1" />
-                    <input type="text" inputmode="numeric" maxlength="1" data-mc-otp aria-label="PIN digit 2" />
-                    <input type="text" inputmode="numeric" maxlength="1" data-mc-otp aria-label="PIN digit 3" />
-                    <input type="text" inputmode="numeric" maxlength="1" data-mc-otp aria-label="PIN digit 4" />
-                    <input type="text" inputmode="numeric" maxlength="1" data-mc-otp aria-label="PIN digit 5" />
-                    <input type="text" inputmode="numeric" maxlength="1" data-mc-otp aria-label="PIN digit 6" />
+                    <input type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="1" data-mc-otp aria-label="PIN digit 1" />
+                    <input type="password" inputmode="numeric" maxlength="1" data-mc-otp aria-label="PIN digit 2" />
+                    <input type="password" inputmode="numeric" maxlength="1" data-mc-otp aria-label="PIN digit 3" />
+                    <input type="password" inputmode="numeric" maxlength="1" data-mc-otp aria-label="PIN digit 4" />
+                    <input type="password" inputmode="numeric" maxlength="1" data-mc-otp aria-label="PIN digit 5" />
+                    <input type="password" inputmode="numeric" maxlength="1" data-mc-otp aria-label="PIN digit 6" />
                 </div>
 
                 <button class="mc-btn" type="submit">Login</button>

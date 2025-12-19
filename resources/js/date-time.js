@@ -19,12 +19,29 @@ function mcGetSlots(data, date, session) {
   if (!day) return [];
   const block = day[session];
   if (!block || !Array.isArray(block.slots)) return [];
-  return block.slots;
+  const now = new Date();
+  return block.slots.filter((slot) => {
+    const timeStr = String(slot?.start_time || '');
+    const hasSeconds = timeStr.split(':').length >= 3;
+    const safeTime = hasSeconds ? timeStr : `${timeStr}:00`;
+    const iso = `${String(slot?.date || date)}T${safeTime}`;
+    const start = new Date(iso);
+    if (Number.isNaN(start.getTime())) return true;
+    return start.getTime() > now.getTime();
+  });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   const data = window.mcAvailability || {};
   const bookingRoutes = window.mcBookingRoutes || {};
+
+  const todayKey = (() => {
+    const d = new Date();
+    const yyyy = String(d.getFullYear());
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  })();
 
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
@@ -50,6 +67,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let selectedScheduleId = null;
   let previewAppointmentId = null;
+  let activeDate = null;
+  let activeSession = null;
+  let activeSlotCount = null;
+
+  function refreshTodayPills() {
+    pills.forEach((pill) => {
+      const date = pill.getAttribute('data-mc-date');
+      if (!date || date !== todayKey) return;
+
+      const session = pill.getAttribute('data-mc-session');
+      if (!session) return;
+
+      const count = mcGetSlots(data, date, session).length;
+      const small = pill.querySelector('small');
+      if (small) small.textContent = `${count} slots`;
+
+      if (count <= 0) {
+        pill.style.display = 'none';
+      } else {
+        pill.style.display = '';
+      }
+    });
+  }
+
+  function refreshActiveSlotsIfNeeded() {
+    if (!activeDate || !activeSession) return;
+    if (activeDate !== todayKey) return;
+    if (!slotsWrap) return;
+
+    const nextCount = mcGetSlots(data, activeDate, activeSession).length;
+    if (activeSlotCount === null) {
+      activeSlotCount = nextCount;
+      return;
+    }
+
+    if (nextCount !== activeSlotCount) {
+      renderSlots(activeDate, activeSession);
+    }
+  }
 
   function clearSelectionStyles() {
     pills.forEach((p) => p.classList.remove('selected'));
@@ -149,11 +205,19 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      window.mcShowGlobalToast?.(payload?.message || 'Booked successfully');
+      const msg = payload?.message || 'Booked successfully';
+      window.mcShowGlobalToast?.(msg);
+
+      try {
+        window.sessionStorage?.setItem('mc_toast', msg);
+      } catch (e) {
+        // ignore
+      }
+
       const redirect = payload?.redirect || bookingRoutes.appointments;
       setTimeout(() => {
         window.location.href = redirect;
-      }, 600);
+      }, 1200);
     } catch (e) {
       window.mcShowGlobalToast?.('Something went wrong. Please try again.');
     } finally {
@@ -165,6 +229,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderSlots(date, session) {
     if (!slotsWrap) return;
     const slots = mcGetSlots(data, date, session);
+
+    activeDate = date;
+    activeSession = session;
+    activeSlotCount = slots.length;
 
     if (panelTitle) panelTitle.textContent = `${session} Appointments`;
     if (panelSub) panelSub.textContent = `${date} • ${session === 'AM' ? '9:00 AM – 11:30 AM' : '1:00 PM – 3:30 PM'}`;
@@ -231,6 +299,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+
+  refreshTodayPills();
+  setInterval(() => {
+    refreshTodayPills();
+    refreshActiveSlotsIfNeeded();
+  }, 30000);
 
   if (nextBtn) nextBtn.addEventListener('click', previewBooking);
   if (confirmBtn) confirmBtn.addEventListener('click', confirmBooking);

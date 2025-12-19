@@ -101,6 +101,16 @@
                     </button>
                 </div>
 
+                @php
+                    $mcProfileIncomplete = !($user?->phone_number) || !($user?->address) || !($user?->date_of_birth) || !($user?->gender);
+                @endphp
+                @if ($mcProfileIncomplete)
+                    <div class="mt-5 rounded-2xl border border-blue-100 bg-blue-50 p-4">
+                        <div class="text-sm font-black text-slate-900">Your profile is incomplete</div>
+                        <div class="mt-1 text-sm font-semibold text-slate-600">Please click <span class="font-black text-blue-700">Edit Info</span> and fill out the required details so you can book your appointments smoothly.</div>
+                    </div>
+                @endif
+
                 <div class="mt-6 grid gap-4 md:grid-cols-2">
                     <div class="rounded-2xl bg-slate-50 p-4" style="border: 1px solid rgba(148,163,184,.40); border-left: 4px solid #4f46e5;">
                         <div class="text-[11px] font-black tracking-wider text-slate-500">FULL NAME</div>
@@ -152,17 +162,17 @@
 
                             <div>
                                 <label class="block text-sm font-semibold">Full Name</label>
-                                <input name="name" value="{{ old('name', $user->name) }}" class="mt-1 w-full rounded-2xl border border-slate-200 px-3 py-2" />
+                                <input name="name" value="{{ old('name', $user->name) }}" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100" />
                             </div>
 
                             <div class="grid gap-4 md:grid-cols-2">
                                 <div>
                                     <label class="block text-sm font-semibold">Date of Birth</label>
-                                    <input type="date" name="date_of_birth" value="{{ old('date_of_birth', $user->date_of_birth ? $user->date_of_birth->format('Y-m-d') : '') }}" class="mt-1 w-full rounded-2xl border border-slate-200 px-3 py-2" />
+                                    <input type="date" name="date_of_birth" value="{{ old('date_of_birth', $user->date_of_birth ? $user->date_of_birth->format('Y-m-d') : '') }}" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100" />
                                 </div>
                                 <div>
                                     <label class="block text-sm font-semibold">Gender</label>
-                                    <select name="gender" class="mt-1 w-full rounded-2xl border border-slate-200 px-3 py-2 bg-white">
+                                    <select name="gender" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100">
                                         @php($mcGender = old('gender', $user->gender))
                                         <option value="" {{ $mcGender === null || $mcGender === '' ? 'selected' : '' }}>—</option>
                                         <option value="Male" {{ $mcGender === 'Male' ? 'selected' : '' }}>Male</option>
@@ -175,41 +185,41 @@
                             <div class="grid gap-4 md:grid-cols-2">
                                 <div>
                                     <label class="block text-sm font-semibold">Blood Type</label>
-                                    <input name="blood_type" value="{{ old('blood_type', $user->blood_type) }}" placeholder="e.g. O+" class="mt-1 w-full rounded-2xl border border-slate-200 px-3 py-2" />
+                                    <input name="blood_type" value="{{ old('blood_type', $user->blood_type) }}" placeholder="e.g. O+" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100" />
                                 </div>
                                 <div>
                                     <label class="block text-sm font-semibold">Phone Number</label>
-                                    <input name="phone_number" value="{{ old('phone_number', $user->phone_number) }}" placeholder="e.g. +63..." class="mt-1 w-full rounded-2xl border border-slate-200 px-3 py-2" />
+                                    <input name="phone_number" value="{{ old('phone_number', $user->phone_number) }}" placeholder="e.g. +63..." class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100" />
                                 </div>
                             </div>
 
                             <div class="grid gap-4 md:grid-cols-2">
                                 <div>
                                     <label class="block text-sm font-semibold">Age</label>
-                                    <input name="age" value="{{ old('age', $user->age) }}" class="mt-1 w-full rounded-2xl border border-slate-200 px-3 py-2" />
+                                    <input name="age" value="{{ old('age', $user->age) }}" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100" />
                                 </div>
 
                                 <div>
                                     <label class="block text-sm font-semibold">Address</label>
-                                    <input name="address" value="{{ old('address', $user->address) }}" class="mt-1 w-full rounded-2xl border border-slate-200 px-3 py-2" />
+                                    <input name="address" value="{{ old('address', $user->address) }}" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100" />
                                 </div>
                             </div>
 
                             <div class="grid gap-4 md:grid-cols-2">
                                 <div>
                                     <label class="block text-sm font-semibold">Emergency Contact Name</label>
-                                    <input name="emergency_contact_name" value="{{ old('emergency_contact_name', $user->emergency_contact_name) }}" class="mt-1 w-full rounded-2xl border border-slate-200 px-3 py-2" />
+                                    <input name="emergency_contact_name" value="{{ old('emergency_contact_name', $user->emergency_contact_name) }}" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100" />
                                 </div>
 
                                 <div>
                                     <label class="block text-sm font-semibold">Emergency Contact Phone</label>
-                                    <input name="emergency_contact_phone" value="{{ old('emergency_contact_phone', $user->emergency_contact_phone) }}" class="mt-1 w-full rounded-2xl border border-slate-200 px-3 py-2" />
+                                    <input name="emergency_contact_phone" value="{{ old('emergency_contact_phone', $user->emergency_contact_phone) }}" class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100" />
                                 </div>
                             </div>
 
                             <div>
                                 <label class="block text-sm font-semibold">Change Profile Picture</label>
-                                <input type="file" name="profile_photo" accept="image/*" class="mt-1 w-full rounded-2xl border border-slate-200 px-3 py-2 bg-white" />
+                                <input type="file" name="profile_photo" accept="image/*" class="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100" />
                             </div>
 
                             <div class="flex flex-wrap items-center gap-3">
@@ -224,12 +234,40 @@
     </div>
 
     <div class="mt-10">
-        <form method="POST" action="{{ route('logout') }}" class="mx-auto max-w-xl">
-            @csrf
-            <button type="submit" class="w-full rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-black text-red-700">
-                Logout
-            </button>
-        </form>
+        <div class="mx-auto grid max-w-xl gap-3">
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="w-full rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-black text-red-700">
+                    Logout
+                </button>
+            </form>
+
+            <form method="POST" action="{{ route('profile.destroy') }}" data-delete-account-form>
+                @csrf
+                @method('DELETE')
+                <button type="button" class="w-full rounded-2xl border border-red-300 bg-red-600 px-4 py-3 text-sm font-black text-white hover:bg-red-700" data-delete-account-open>
+                    Delete Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="mcDeleteAccountModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/60 px-4">
+        <div class="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div class="text-lg font-black text-slate-900">Delete account?</div>
+            <div class="mt-2 text-sm font-semibold text-slate-600">
+                This action will permanently delete your account and remove your appointment history.
+            </div>
+
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
+                <button type="button" class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-black text-slate-700" data-delete-account-cancel>
+                    Cancel
+                </button>
+                <button type="button" class="rounded-2xl bg-red-600 px-4 py-2.5 text-sm font-black text-white hover:bg-red-700" data-delete-account-confirm>
+                    Yes, delete
+                </button>
+            </div>
+        </div>
     </div>
 @endsection
 
@@ -268,6 +306,38 @@
                 photoInput.addEventListener('change', () => {
                     if (!photoInput.files || photoInput.files.length === 0) return;
                     photoForm.submit();
+                });
+            }
+
+            const deleteForm = document.querySelector('[data-delete-account-form]');
+            const deleteOpen = document.querySelector('[data-delete-account-open]');
+            const deleteModal = document.getElementById('mcDeleteAccountModal');
+            const deleteCancel = document.querySelector('[data-delete-account-cancel]');
+            const deleteConfirm = document.querySelector('[data-delete-account-confirm]');
+
+            function openDeleteModal() {
+                if (!deleteModal) return;
+                deleteModal.classList.remove('hidden');
+                deleteModal.classList.add('flex');
+            }
+
+            function closeDeleteModal() {
+                if (!deleteModal) return;
+                deleteModal.classList.add('hidden');
+                deleteModal.classList.remove('flex');
+            }
+
+            if (deleteOpen) deleteOpen.addEventListener('click', openDeleteModal);
+            if (deleteCancel) deleteCancel.addEventListener('click', closeDeleteModal);
+            if (deleteModal) {
+                deleteModal.addEventListener('click', (e) => {
+                    if (e.target === deleteModal) closeDeleteModal();
+                });
+            }
+
+            if (deleteConfirm && deleteForm) {
+                deleteConfirm.addEventListener('click', () => {
+                    deleteForm.submit();
                 });
             }
         });

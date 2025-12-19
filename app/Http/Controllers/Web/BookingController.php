@@ -230,6 +230,13 @@ class BookingController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            $slotStart = Carbon::parse($schedule->date->format('Y-m-d') . ' ' . (string) $schedule->start_time);
+            if ($slotStart->lte(Carbon::now())) {
+                throw ValidationException::withMessages([
+                    'schedule_id' => 'This schedule is no longer available.',
+                ]);
+            }
+
             if (! $schedule->is_available) {
                 throw ValidationException::withMessages([
                     'schedule_id' => 'This schedule is no longer available.',
@@ -358,6 +365,15 @@ class BookingController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            $slotStart = Carbon::parse($schedule->date->format('Y-m-d') . ' ' . (string) $schedule->start_time);
+            if ($slotStart->lte(Carbon::now())) {
+                $appointment->update(['status' => 'CANCELLED']);
+
+                throw ValidationException::withMessages([
+                    'appointment_id' => 'This schedule is no longer available.',
+                ]);
+            }
+
             if (! $schedule->is_available) {
                 $appointment->update(['status' => 'CANCELLED']);
 
@@ -447,5 +463,26 @@ class BookingController extends Controller
         return redirect()
             ->route('appointments.index')
             ->with('toast', $cancelled ? 'Booking cancelled successfully' : 'No changes were made');
+    }
+
+    public function destroy(Request $request, Appointment $appointment)
+    {
+        $userId = Auth::id();
+
+        if ((int) $appointment->user_id !== (int) $userId) {
+            abort(403);
+        }
+
+        if ($appointment->status !== 'CANCELLED') {
+            return redirect()
+                ->route('appointments.index')
+                ->with('toast', 'Only cancelled appointments can be deleted');
+        }
+
+        $appointment->delete();
+
+        return redirect()
+            ->route('appointments.index')
+            ->with('toast', 'Appointment deleted successfully');
     }
 }
